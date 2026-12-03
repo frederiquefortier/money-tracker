@@ -4,6 +4,13 @@ Short record of each working session: what the author asked, what was decided an
 
 <!-- Newest first: a new session goes directly below this line. Template at the bottom. -->
 
+### 2026-12-03 - Scroll on Safari mobile
+
+**What We Worked On:**
+- The author reported that pages no longer scroll in Safari on a phone. The sheet's page lock from 2026-11-25 held the body fixed whenever a sheet was mounted, open or not; it now runs only while a sheet is open (bugs.md).
+
+---
+
 ### 2026-11-25 - Faster sessions, shorter journal
 
 **What We Worked On:**

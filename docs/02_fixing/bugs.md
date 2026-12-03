@@ -4,6 +4,12 @@ Track bugs with dates, solutions, and prevention notes. Search this file before 
 
 <!-- Newest first: a new bug goes directly below this line. Template at the bottom. -->
 
+### 2026-12-03 - The page no longer scrolled on an iPhone
+- **Issue**: In Safari on an iPhone, no page scrolled, with or without a sheet open.
+- **Root Cause**: `usePageLock` ran in `SheetContent`'s body, which renders while its sheet is closed; the app menu's sheet is always on the page, so the body stayed fixed.
+- **Solution**: The lock moved to a `PageLock` inside the Radix panel, which only mounts while the sheet is open.
+- **Prevention**: A hook that should follow a sheet's open state goes inside `SheetPrimitive.Content`, never in `SheetContent` itself.
+
 ### 2026-11-25 - The end-to-end setup could not find the password field
 - **Issue**: In CI, the e2e job timed out on its first step: `getByLabel('Password', { exact: true })` found nothing, and the seven specs after it did not run.
 - **Root Cause**: Playwright matches `getByLabel` on the label's whole text, `aria-hidden` included, so a required field's label reads `Password*`. Email passed only because it was not matched exactly.

@@ -40,7 +40,6 @@ function SheetContent({
   enterDelay?: number
 }) {
   const [panel, setPanel] = React.useState<HTMLElement | null>(null)
-  usePageLock()
   const enter = {
     '--sheet-enter-delay': `${enterDelay}ms`,
   } as React.CSSProperties
@@ -79,6 +78,7 @@ function SheetContent({
             : 'md:left-auto md:border-l',
         )}
       >
+        <PageLock />
         <header className="flex items-center gap-3 border-b px-5 pt-[calc(1rem+env(safe-area-inset-top))] pb-4 md:pt-4">
           <SheetPrimitive.Title className="flex-1 font-mono text-lg font-bold tracking-wide uppercase">
             {title}
@@ -94,6 +94,13 @@ function SheetContent({
       </SheetPrimitive.Content>
     </SheetPrimitive.Portal>
   )
+}
+
+// SheetContent renders while its sheet is closed (the app menu is always there), so the
+// lock lives inside the panel, which only mounts while the sheet is open.
+function PageLock() {
+  usePageLock()
+  return null
 }
 
 /**
