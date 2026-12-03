@@ -4,6 +4,13 @@ Short record of each working session: what the author asked, what was decided an
 
 <!-- Newest first: a new session goes directly below this line. Template at the bottom. -->
 
+### 2026-12-03 - Transaction count in the heat map
+
+**What We Worked On:**
+- The author asked for each month's number of transactions beside its name in Dépenses par jour. It counts the transactions with spending (a line in an expense category), a split counted once, so it matches what the cells show.
+
+---
+
 ### 2026-12-03 - Scroll on Safari mobile
 
 **What We Worked On:**

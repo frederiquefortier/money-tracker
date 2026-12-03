@@ -91,6 +91,7 @@ export function yearActivity(
   return {
     days: dailySpending(
       lines.map((l) => ({
+        transactionId: l.transactionId,
         occurredOn: l.occurredOn,
         categoryId: l.categoryId,
         amount: l.amount,

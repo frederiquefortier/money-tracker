@@ -6,7 +6,11 @@ import { EmptyState } from '#/components/lists/list-card'
 import { Skeleton } from '#/components/feedback/skeleton'
 import { DayGrid, DaysCount } from '#/components/dashboard/day-grid'
 import { useLocale } from '#/hooks/app/use-locale'
-import { heatLevel, heatSteps } from '#/lib/dashboard/daily-spending'
+import {
+  heatLevel,
+  heatSteps,
+  monthCounts,
+} from '#/lib/dashboard/daily-spending'
 import { daySearch } from '#/lib/dashboard/drill-down'
 import type { DaySpent } from '#/lib/dashboard/daily-spending'
 import { formatDay } from '#/lib/shared/format'
@@ -63,7 +67,8 @@ function Caption({
 
 /**
  * The year as a heat map of what I spent each day: the darker, the
- * more, in steps at the year's quartiles. Hovering a day names it and its amount.
+ * more, in steps at the year's quartiles. Each month shows its count of spending
+ * transactions. Hovering a day names it and its amount.
  */
 export function SpendingHeatmap({
   year,
@@ -87,6 +92,9 @@ export function SpendingHeatmap({
   const total = daysGoneBy(range, today)
   const byDay = new Map((days ?? []).map((d) => [d.day, d.spent]))
   const steps = heatSteps(days ?? [])
+  const counts = monthCounts(days ?? [])
+  const countOf = (month: string) =>
+    days && month <= today.slice(0, 7) ? (counts.get(month) ?? 0) : undefined
   return (
     <DashboardCard
       title={t('dashboard.heatmap.title')}
@@ -121,6 +129,7 @@ export function SpendingHeatmap({
             <DayGrid
               months={monthsOf(range)}
               today={today}
+              countOf={countOf}
               fillOf={(day, future) =>
                 future ? HEAT_FILLS.none : heatFill(byDay.get(day), steps)
               }

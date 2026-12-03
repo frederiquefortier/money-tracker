@@ -56,9 +56,9 @@ describe('year activity', () => {
 
   it('totals the days from expense categories only', () => {
     expect(activity.days).toEqual([
-      { day: '2026-03-02', spent: '45.0000' },
-      { day: '2026-03-04', spent: null },
-      { day: '2026-03-06', spent: '80.0000' },
+      { day: '2026-03-02', spent: '45.0000', count: 2 },
+      { day: '2026-03-04', spent: null, count: 1 },
+      { day: '2026-03-06', spent: '80.0000', count: 1 },
     ])
   })
 })

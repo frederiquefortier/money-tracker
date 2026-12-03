@@ -189,7 +189,11 @@ export function demoDays(year: string, today: string): Array<DaySpent> {
     const trip = day >= `${year}-05-10` && day <= `${year}-05-17`
     const spent = (i * 37) % 11 < 3 ? 0 : ((i * 53) % 90) + (weekend ? 60 : 8)
     if (!day.startsWith(`${year}-02`) && spent > 0)
-      days.push({ day, spent: (trip ? spent * 4 : spent).toFixed(4) })
+      days.push({
+        day,
+        spent: (trip ? spent * 4 : spent).toFixed(4),
+        count: 1 + (i % 3) + (trip ? 2 : 0),
+      })
     date.setUTCDate(date.getUTCDate() + 1)
   }
   return days

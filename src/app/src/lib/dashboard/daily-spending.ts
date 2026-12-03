@@ -10,9 +10,12 @@ export type DaySpent = {
   day: string
   /** Positive when money went out; null when a rate is missing. */
   spent: string | null
+  /** Transactions with a line in an expense category, a split counted once. */
+  count: number
 }
 
 export type SpendingLine = {
+  transactionId: string
   occurredOn: string
   categoryId: string | null
   amount: string | null
@@ -22,15 +25,19 @@ export function dailySpending(
   lines: ReadonlyArray<SpendingLine>,
   kindOf: ReadonlyMap<string, CategoryKind>,
 ): Array<DaySpent> {
-  const byDay = new Map<string, Sum>()
+  const byDay = new Map<string, { sum: Sum; ids: Set<string> }>()
   for (const line of lines) {
     if (!line.categoryId || kindOf.get(line.categoryId) !== 'expense') continue
-    const sum = byDay.get(line.occurredOn) ?? new Sum()
-    sum.add(line.amount, -1n)
-    byDay.set(line.occurredOn, sum)
+    const entry = byDay.get(line.occurredOn) ?? {
+      sum: new Sum(),
+      ids: new Set<string>(),
+    }
+    entry.sum.add(line.amount, -1n)
+    entry.ids.add(line.transactionId)
+    byDay.set(line.occurredOn, entry)
   }
   return [...byDay]
-    .map(([day, sum]) => ({ day, spent: sum.value }))
+    .map(([day, { sum, ids }]) => ({ day, spent: sum.value, count: ids.size }))
     .filter((d) => d.spent === null || Number(d.spent) !== 0)
     .sort((a, b) => a.day.localeCompare(b.day))
 }
@@ -56,4 +63,16 @@ export function heatLevel(spent: number, steps: ReadonlyArray<number>): number {
   if (spent <= 0) return 0
   const index = steps.findIndex((step) => spent <= step)
   return index < 0 ? steps.length : index + 1
+}
+
+/** Each month's transaction count, keyed "2026-03". */
+export function monthCounts(
+  days: ReadonlyArray<DaySpent>,
+): Map<string, number> {
+  const counts = new Map<string, number>()
+  for (const d of days) {
+    const month = d.day.slice(0, 7)
+    counts.set(month, (counts.get(month) ?? 0) + d.count)
+  }
+  return counts
 }

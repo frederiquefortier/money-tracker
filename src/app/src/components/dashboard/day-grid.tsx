@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useFormatLocale, useLocale } from '#/hooks/app/use-locale'
 import { monthWeeks } from '#/lib/shared/months'
-import { formatMonth } from '#/lib/shared/format'
+import { formatCount, formatMonth } from '#/lib/shared/format'
 import { firstDayOf } from '#/lib/shared/week'
 import { cn } from '#/lib/utils'
 
@@ -15,6 +15,8 @@ type Props = {
   onOpen: (day: string) => void
   /** Puts the year beside January and the first month (Tout). */
   withYear?: boolean
+  /** A month's transaction count, shown beside its name; none while loading. */
+  countOf?: (month: string) => number | undefined
 }
 
 function DayCell({
@@ -38,12 +40,28 @@ function DayCell({
   )
 }
 
-function MonthName({ month, withYear }: { month: string; withYear: boolean }) {
+function MonthName({
+  month,
+  withYear,
+  count,
+}: {
+  month: string
+  withYear: boolean
+  count: number | undefined
+}) {
   const locale = useLocale()
   return (
-    <span className="text-xs font-semibold capitalize">
-      {formatMonth(month, locale, 'short')}
-      {withYear && ` ${month.slice(0, 4)}`}
+    <span className="truncate text-xs">
+      <span className="font-semibold capitalize">
+        {formatMonth(month, locale, 'short')}
+        {withYear && ` ${month.slice(0, 4)}`}
+      </span>
+      {count !== undefined && (
+        <span className="text-muted-foreground">
+          {' '}
+          {formatCount(count, locale)}
+        </span>
+      )}
     </span>
   )
 }
@@ -54,7 +72,7 @@ function MonthName({ month, withYear }: { month: string; withYear: boolean }) {
  * weekday letters. A history starting mid-year leaves its earlier months as blank places,
  * so each year keeps its rows.
  */
-export function DayGrid({ months, withYear = false, ...cell }: Props) {
+export function DayGrid({ months, withYear = false, countOf, ...cell }: Props) {
   const firstDay = firstDayOf(useFormatLocale())
   const before = Number(months[0]?.slice(5) ?? 1) - 1
   return (
@@ -73,6 +91,7 @@ export function DayGrid({ months, withYear = false, ...cell }: Props) {
           <MonthName
             month={month}
             withYear={withYear && (i === 0 || month.endsWith('-01'))}
+            count={countOf?.(month)}
           />
           <div className="grid grid-cols-7 gap-[2px]">
             {monthWeeks(month, firstDay)
